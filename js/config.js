@@ -119,6 +119,8 @@ export const CONFIG = {
     //  about: dłuższy opis na podstronie projektu – każdy element listy to osobny akapit
     //  media: galeria na podstronie projektu. Każdy element to JEDNO z poniższych:
     //    { youtube: 'https://youtu.be/ID_FILMU', caption: 'Podpis' }          – film z YouTube (link albo samo ID)
+    //  Dodaj do elementu  text: 'Opis'  (albo listę akapitów ['...', '...']), a film stanie obok tekstu.
+    //  Kolejne takie wiersze układają się naprzemiennie: film | tekst, tekst | film...
     //    { video: 'assets/projects/nazwa/klip.mp4', caption: 'Podpis' }       – plik wideo z odtwarzaczem
     //    { video: 'assets/projects/nazwa/petla.mp4', loop: true }             – krótka pętla bez dźwięku, jak GIF
     //    { image: 'assets/projects/nazwa/zrzut.png', caption: 'Podpis' }      – obrazek lub GIF
@@ -132,11 +134,11 @@ export const CONFIG = {
         links: [{ label: 'Kod na GitLabie', url: 'https://gitlab.com/wokun/cat-guardian-the-game' }],
         about: [],
         media: [
-          { youtube: 'https://youtu.be/oOqPJCDXBxw', caption: 'Dialogi' },
-          { youtube: 'https://youtu.be/sD5KBM5wxRk', caption: 'Dziennik' },
-          { youtube: 'https://youtu.be/yENxbp930aA', caption: 'Główne menu' },
-          { youtube: 'https://youtu.be/j79Hg6Ap5Io', caption: 'Menu i UI' },
-          { youtube: 'https://youtu.be/DWgWxcbeSQw', caption: 'Minigierka' },
+          { youtube: 'https://youtu.be/oOqPJCDXBxw', caption: 'Dialogi', text: 'Sample text' },
+          { youtube: 'https://youtu.be/sD5KBM5wxRk', caption: 'Dziennik', text: 'Sample text' },
+          { youtube: 'https://youtu.be/yENxbp930aA', caption: 'Główne menu', text: 'Sample text' },
+          { youtube: 'https://youtu.be/j79Hg6Ap5Io', caption: 'Menu i UI', text: 'Sample text' },
+          { youtube: 'https://youtu.be/DWgWxcbeSQw', caption: 'Minigierka', text: 'Sample text' },
           // { video: 'assets/projects/cat-guardian/klip.mp4', loop: true, caption: 'Krótka pętla' },
           // { image: 'assets/projects/cat-guardian/zrzut.png', caption: 'Zrzut ekranu' },
         ],
@@ -150,9 +152,9 @@ export const CONFIG = {
         links: [{ label: 'Kod na GitLabie', url: 'https://gitlab.com/Rumsse/evacuation' }],
         about: [],
         media: [
-          { youtube: 'https://youtu.be/0LGVLH5GAf4', caption: 'Menu Audio' },
-          { youtube: 'https://youtu.be/aYFmGs1sf4M', caption: 'Cinematic' },
-          { youtube: 'https://youtu.be/pIPFSCOLMNY', caption: 'Workshop UI' },
+          { youtube: 'https://youtu.be/0LGVLH5GAf4', caption: 'Menu Audio', text: 'Sample text' },
+          { youtube: 'https://youtu.be/aYFmGs1sf4M', caption: 'Cinematic', text: 'Sample text' },
+          { youtube: 'https://youtu.be/pIPFSCOLMNY', caption: 'Workshop UI', text: 'Sample text' },
           // { video: 'assets/projects/lume-rush/klip.mp4', loop: true, caption: 'Krótka pętla' },
           // { image: 'assets/projects/lume-rush/zrzut.png', caption: 'Zrzut ekranu' },
         ],
@@ -166,7 +168,7 @@ export const CONFIG = {
         links: [{ label: 'Kod na GitLabie', url: 'https://gitlab.com/Rumsse/unrealengineproject' }],
         about: [],
         media: [
-          // { youtube: 'https://youtu.be/ID_FILMU', caption: 'Gameplay' },
+          // { youtube: 'https://youtu.be/ID_FILMU', caption: 'Gameplay', text: 'Sample text' },
           // { video: 'assets/projects/ultrajump/klip.mp4', loop: true, caption: 'Krótka pętla' },
           // { image: 'assets/projects/ultrajump/zrzut.png', caption: 'Zrzut ekranu' },
         ],

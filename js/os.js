@@ -326,12 +326,16 @@ export function createOS({ onPower = () => {}, onReady = () => {} } = {}) {
         if (!src) return `<div class="s-thumb" style="--h:${(i * 67 + 200) % 360}">${esc(mono(pr.name))}</div>`;
         return `<div class="s-thumb img">${isVid(src) ? `<video src="${esc(src)}" autoplay loop muted playsinline preload="metadata"></video>` : `<img src="${esc(src)}" alt="${esc(pr.name)}" loading="lazy">`}</div>`;
       };
-      const mediaHTML = (m) => {
-        const cap = m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : '';
-        if (m.youtube) return `<figure class="s-media yt"><div class="s-ratio"><iframe src="https://www.youtube-nocookie.com/embed/${esc(ytId(m.youtube))}" title="${esc(m.caption || 'Film z YouTube')}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>${cap}</figure>`;
-        if (m.video) return `<figure class="s-media"><video src="${esc(m.video)}" ${m.loop ? 'autoplay loop muted' : 'controls'} playsinline preload="metadata"></video>${cap}</figure>`;
-        if (m.image) return `<figure class="s-media"><img src="${esc(m.image)}" alt="${esc(m.alt || m.caption || '')}" loading="lazy"></figure>`.replace('</figure>', cap + '</figure>');
-        return '';
+      // Element galerii. Z polem "text" układa się w wiersz: film | tekst, kolejne wiersze naprzemiennie.
+      const mediaHTML = (m, i) => {
+        const body = m.youtube ? `<div class="s-ratio"><iframe src="https://www.youtube-nocookie.com/embed/${esc(ytId(m.youtube))}" title="${esc(m.caption || 'Film z YouTube')}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`
+          : m.video ? `<video src="${esc(m.video)}" ${m.loop ? 'autoplay loop muted' : 'controls'} playsinline preload="metadata"></video>`
+          : m.image ? `<img src="${esc(m.image)}" alt="${esc(m.alt || m.caption || '')}" loading="lazy">` : '';
+        if (!body) return '';
+        const paras = [].concat(m.text || []).filter(Boolean);
+        if (!paras.length) return `<figure class="s-media">${body}${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ''}</figure>`;
+        return `<div class="s-row${i % 2 ? ' flip' : ''}"><figure class="s-media">${body}</figure>
+          <div class="s-row-txt">${m.caption ? `<h4>${esc(m.caption)}</h4>` : ''}${paras.map((t) => `<p>${esc(t)}</p>`).join('')}</div></div>`;
       };
       const detailHTML = (pr, i) => `
         <button class="s-back" data-go="projekty">← Wszystkie projekty</button>
