@@ -3,123 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mateusz Goleń – Game Developer</title>
-  <meta name="description" content="Portfolio Mateusza Goleń, game developera. Gry tworzone głównie w Unity. Projekty, umiejętności i kontakt.">
-  <meta name="theme-color" content="#10131c">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <title>Portfolio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/scene.css">
+  <link rel="stylesheet" href="css/os.css">
+  <!-- Three.js jest dołączony lokalnie w folderze lib/ (nie trzeba npm ani internetu) -->
+  <script type="importmap">
+    { "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/" } }
+  </script>
 </head>
 <body>
-  <a class="skip" href="#main">Przejdź do treści</a>
+  <!-- warstwa HTML w 3D (ekran monitora) -->
+  <div id="css3d"></div>
+  <!-- warstwa WebGL (monitor, biurko, światło) – nad HTML-em, z "dziurą" w miejscu ekranu -->
+  <canvas id="gl"></canvas>
 
-  <header class="site-header">
-    <a class="brand" href="#top">MG</a>
-    <nav aria-label="Menu główne">
-      <a href="#about">O mnie</a>
-      <a href="#projects">Projekty</a>
-      <a href="#skills">Umiejętności</a>
-      <a href="#contact">Kontakt</a>
-    </nav>
-  </header>
+  <div id="hint" class="hint" aria-live="polite"></div>
+  <button id="skip" class="skip" type="button">Pomiń intro ›</button>
+  <noscript><p class="noscript">Ta strona potrzebuje włączonego JavaScriptu.</p></noscript>
 
-  <main id="main">
-    <section class="hero" id="top">
-      <div class="hero-text">
-        <h1>Mateusz<br>Goleń</h1>
-        <p class="role">Game Developer</p>
-        <p class="lead">Robię gry głównie w silniku Unity. Lubię czysty i zoptymalizowany kod oraz szukanie rozwiązań do skomplikowanych problemów.</p>
-        <div class="actions">
-          <a class="btn primary" href="#projects">Zobacz projekty</a>
-          <a class="btn" href="#contact">Napisz do mnie</a>
-        </div>
-      </div>
-
-      <figure class="code" aria-label="Fragment kodu opisujący autora">
-<pre><code><span class="k">const</span> <span class="v">developer</span> = {
-  <span class="p">name</span>: <span class="s">"Mateusz Goleń"</span>,
-  <span class="p">role</span>: <span class="s">"Game Developer"</span>,
-  <span class="p">stack</span>: [<span class="s">"Unity"</span>, <span class="s">"C#"</span>, <span class="s">"JavaScript"</span>],
-  <span class="p">location</span>: <span class="s">"Poznań, PL"</span>,
-  <span class="p">openToWork</span>: <span class="k">true</span><span class="caret" aria-hidden="true"></span>
-};</code></pre>
-      </figure>
-    </section>
-
-    <section id="about" class="block">
-      <h2>O mnie</h2>
-      <div class="about-grid">
-        <div class="prose">
-          <p>Moje przygody z programowaniem zaczęły się wiele lat temu, kiedy po raz pierwszy poznałem Scratcha w szkole podstawowej. Już wtedy zamiast po prostu wykonywać zadania, szukałem sposobów na usprawnienie kodu lub dodawanie nowych funkcji. Na poważnie kodowaniem zająłem się dopiero w technikum, gdzie poznałem takie języki jak HTML, JS, PHP, CSS oraz C# i Unity, w których aktywnie siedzę do dziś.</p>
-          <p>W wolnym czasie interesuję się sytuacją na rynku oraz gram w gry, z których moje ulubione to Terraria, Ultrakill oraz Hollow Knight: Silksong.</p>
-        </div>
-        <dl class="facts">
-          <div><dt>Lokalizacja</dt><dd>Poznań, Polska</dd></div>
-          <div><dt>Skupiam się na</dt><dd>Aplikacjach webowych i API</dd></div>
-          <div><dt>Uczę się</dt><dd>Rust i systemów rozproszonych</dd></div>
-        </dl>
-      </div>
-    </section>
-
-    <section id="projects" class="block">
-      <h2>Projekty</h2>
-      <ul class="projects">
-        <li>
-          <div class="proj-head">
-            <h3>Cat Guardian</h3>
-            <div class="links">
-              <a class="more" href="projects/cat-guardian.html" aria-label="Szczegóły projektu Cat Guardian">Szczegóły</a>
-              <a href="https://gitlab.com/wokun/cat-guardian-the-game" target="_blank" rel="noopener">Kod</a>
-            </div>
-          </div>
-          <p>Projekt typu metroidvania, platformer 2D inspirowany takimi grami jak Hollow Knight i Nine Sols.</p>
-          <ul class="tags"><li>Unity</li><li>C#</li></ul>
-        </li>
-        <li>
-          <div class="proj-head">
-            <h3>Lume rush</h3>
-            <div class="links">
-              <a class="more" href="projects/lume-rush.html" aria-label="Szczegóły projektu Lume rush">Szczegóły</a>
-              <a href="https://gitlab.com/Rumsse/evacuation" target="_blank" rel="noopener">Kod</a>
-            </div>
-          </div>
-          <p>Projekt 3D o próbie ucieczki z naszego układu słonecznego. Zbieraj materiały rozsiane po wielu planetach i stwórz hipernapęd, żeby uciec.</p>
-          <ul class="tags"><li>Unity</li><li>C#</li></ul>
-        </li>
-        <li>
-          <div class="proj-head">
-            <h3>UltraJump</h3>
-            <div class="links">
-              <a class="more" href="projects/ultrajump.html" aria-label="Szczegóły projektu UltraJump">Szczegóły</a>
-              <a href="https://gitlab.com/Rumsse/unrealengineproject" target="_blank" rel="noopener">Kod</a>
-            </div>
-          </div>
-          <p>Projekt wykonany na zajęcia z Unreal Engine. Gra platformowa 3D, która trudnością przypomina gry takie jak Getting Over It.</p>
-          <ul class="tags"><li>Unreal Engine</li></ul>
-        </li>
-      </ul>
-    </section>
-
-    <section id="skills" class="block">
-      <h2>Umiejętności</h2>
-      <dl class="skills">
-        <div><dt>Języki</dt><dd>C#, JavaScript</dd></div>
-        <div><dt>Narzędzia</dt><dd>GitHub, Unity, GitKraken</dd></div>
-      </dl>
-    </section>
-
-    <section id="contact" class="block contact">
-      <h2>Kontakt</h2>
-      <p class="lead">Szukasz developera do projektu lub masz pomysł i chcesz, żeby ktoś go wprowadził w życie? Pisz śmiało.</p>
-      <a class="mail" href="mailto:mateusz.businessmail@gmail.com">mateusz.businessmail@gmail.com</a>
-      <ul class="social">
-        <li><a href="https://github.com/MatieuszG/Portfolio" target="_blank" rel="noopener">GitHub</a></li>
-      </ul>
-    </section>
-  </main>
-
-  <script src="script.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

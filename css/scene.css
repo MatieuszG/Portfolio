@@ -1,0 +1,29 @@
+/* Strona z ciemnym pokojem (warstwy: HTML w 3D pod spodem, WebGL na wierzchu) */
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+body { font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: #ddd; }
+#css3d, #gl { position: fixed; inset: 0; width: 100%; height: 100%; }
+#css3d { z-index: 0; }
+#gl { z-index: 1; pointer-events: none; display: block; }
+
+.hint {
+  position: fixed; left: 50%; bottom: 26px; z-index: 5; transform: translate(-50%, 10px);
+  padding: 8px 16px; border-radius: 99px; background: rgba(0,0,0,.55); color: #cfcfcf; font-size: 14px;
+  opacity: 0; pointer-events: none; transition: opacity .6s, transform .6s;
+}
+.hint.show { opacity: 1; transform: translate(-50%, 0); }
+.skip {
+  position: fixed; right: 22px; bottom: 22px; z-index: 5; padding: 8px 14px; min-height: 40px;
+  background: transparent; color: #8a8a8a; border: 1px solid #3a3a3a; border-radius: 6px; font: inherit; font-size: 13px;
+  cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .8s, color .2s, border-color .2s;
+}
+.skip.show { opacity: 1; pointer-events: auto; }
+.skip:hover { color: #ddd; border-color: #777; }
+.skip:focus-visible { outline: 2px solid #9cc4ff; outline-offset: 2px; }
+.skip[hidden] { display: none; }
+.noscript { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; }
+
+/* tryb płaski (?flat albo brak WebGL) */
+body.flat { background: #111; }
+body.flat #css3d, body.flat #gl { display: none; }
+#flat { position: fixed; inset: 0; display: grid; place-items: center; }
+#flat .os { flex: none; border-radius: 14px; transform-origin: 50% 50%; box-shadow: 0 0 0 10px #d9d1bc, 0 20px 60px rgba(0,0,0,.6); }
