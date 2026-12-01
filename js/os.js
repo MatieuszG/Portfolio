@@ -312,8 +312,38 @@ export function createOS({ onPower = () => {}, onReady = () => {} } = {}) {
     portfolio(a, id, rec) {
       const el = document.createElement('div');
       el.className = 'br';
-      const SECTIONS = [['start', 'Start'], ['o-mnie', 'O mnie'], ['projekty', 'Projekty'], ['umiejetnosci', 'Umiejętności'], ['doswiadczenie', 'Doświadczenie'], ['kontakt', 'Kontakt']];
+      const hasExp = (P.experience || []).length > 0;
+      const SECTIONS = [['start', 'Start'], ['o-mnie', 'O mnie'], ['projekty', 'Projekty'], ['umiejetnosci', 'Umiejętności'], ['doswiadczenie', 'Doświadczenie'], ['kontakt', 'Kontakt']]
+        .filter(([k]) => k !== 'doswiadczenie' || hasExp);
       const link = (url, label) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)} ↗</a>` : '';
+      const mono = (name) => { const caps = name.match(/[A-ZĄĆĘŁŃÓŚŹŻ]/g) || []; return (caps.length >= 2 ? caps.join('') : name.split(/\s+/).map((w) => w[0]).join('')).slice(0, 2).toUpperCase(); };
+      // ---- media: obrazki, GIF-y, klipy .mp4 i filmy z YouTube ----
+      const isVid = (src) => /\.(mp4|webm|mov)(\?|#|$)/i.test(src || '');
+      const ytId = (v) => { const m = String(v || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : String(v || '').trim(); };
+      const slugOf = (pr) => pr.slug || pr.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const thumbOf = (pr, i) => {
+        const src = pr.thumb || pr.image;
+        if (!src) return `<div class="s-thumb" style="--h:${(i * 67 + 200) % 360}">${esc(mono(pr.name))}</div>`;
+        return `<div class="s-thumb img">${isVid(src) ? `<video src="${esc(src)}" autoplay loop muted playsinline preload="metadata"></video>` : `<img src="${esc(src)}" alt="${esc(pr.name)}" loading="lazy">`}</div>`;
+      };
+      const mediaHTML = (m) => {
+        const cap = m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : '';
+        if (m.youtube) return `<figure class="s-media yt"><div class="s-ratio"><iframe src="https://www.youtube-nocookie.com/embed/${esc(ytId(m.youtube))}" title="${esc(m.caption || 'Film z YouTube')}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>${cap}</figure>`;
+        if (m.video) return `<figure class="s-media"><video src="${esc(m.video)}" ${m.loop ? 'autoplay loop muted' : 'controls'} playsinline preload="metadata"></video>${cap}</figure>`;
+        if (m.image) return `<figure class="s-media"><img src="${esc(m.image)}" alt="${esc(m.alt || m.caption || '')}" loading="lazy"></figure>`.replace('</figure>', cap + '</figure>');
+        return '';
+      };
+      const detailHTML = (pr, i) => `
+        <button class="s-back" data-go="projekty">← Wszystkie projekty</button>
+        <h2>${esc(pr.name)}${pr.year ? ` <small>${esc(pr.year)}</small>` : ''}</h2>
+        <p class="s-lead">${esc(pr.desc)}</p>
+        <div class="s-tags">${(pr.tags || []).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+        ${(pr.info || []).length ? `<dl class="s-info big">${pr.info.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+        <div class="s-links">${projLinks(pr)}</div>
+        ${(pr.about || []).length ? `<h3 class="s-sub">O projekcie</h3>${pr.about.map((t) => `<p>${esc(t)}</p>`).join('')}` : ''}
+        ${(pr.media || []).length ? `<h3 class="s-sub">Media</h3><div class="s-gallery">${pr.media.map(mediaHTML).join('')}</div>` : ''}
+        ${P.projects.length > 1 ? `<div class="s-next"><button class="s-btn ghost" data-proj-open="${(i + 1) % P.projects.length}">Następny projekt: ${esc(P.projects[(i + 1) % P.projects.length].name)} →</button></div>` : ''}`;
+      const projLinks = (pr) => [...(pr.links || []), { label: 'GitHub', url: pr.github }, { label: 'Demo', url: pr.demo }].map((l) => link(l.url, l.label)).join('');
       el.innerHTML = `
         <div class="br-tool">
           <button data-b="back" title="Wstecz">${UI.back}</button><button data-b="fwd" title="Dalej">${UI.fwd}</button><button data-b="reload" title="Odśwież">${UI.reload}</button>
@@ -333,7 +363,7 @@ export function createOS({ onPower = () => {}, onReady = () => {} } = {}) {
             </div>
             <div class="s-hero-card">
               <div class="s-avatar">${esc(S.initials)}</div>
-              <dl><dt>Lokalizacja</dt><dd>${esc(P.location)}</dd><dt>Projekty</dt><dd>${P.projects.length} na tej stronie</dd><dt>Kontakt</dt><dd>${esc(P.contact.email)}</dd></dl>
+              <dl><dt>Lokalizacja</dt><dd>${esc(P.location)}</dd><dt>Projekty</dt><dd>${P.projects.length} na tej stronie</dd><dt>Kontakt</dt><dd>${esc(P.contact.email)}</dd>${P.status ? `<dt>Status</dt><dd class="s-status">${esc(P.status)}</dd>` : ''}</dl>
             </div>
           </section>
 
@@ -343,22 +373,25 @@ export function createOS({ onPower = () => {}, onReady = () => {} } = {}) {
 
           <section data-sec="projekty"><h2>Projekty</h2><div class="s-grid">
             ${P.projects.map((pr, i) => `<article class="s-card" data-proj="${i}">
-              <div class="s-thumb" style="--h:${(i * 67 + 200) % 360}">${esc(pr.name.split(' ').map((w) => w[0]).join('').slice(0, 2))}</div>
-              <h3>${esc(pr.name)} <small>${esc(pr.year)}</small></h3><p>${esc(pr.desc)}</p>
-              <div class="s-tags">${pr.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
-              <div class="s-links">${link(pr.github, 'GitHub')}${link(pr.demo, 'Demo')}</div></article>`).join('')}
+              <button class="s-card-open" data-proj-open="${i}" title="Szczegóły projektu">${thumbOf(pr, i)}</button>
+              <h3><button data-proj-open="${i}">${esc(pr.name)}</button>${pr.year ? ` <small>${esc(pr.year)}</small>` : ''}</h3><p>${esc(pr.desc)}</p>
+              ${(pr.info || []).length ? `<dl class="s-info">${pr.info.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+              <div class="s-tags">${(pr.tags || []).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+              <div class="s-links"><button class="s-more" data-proj-open="${i}">Szczegóły →</button>${projLinks(pr)}</div></article>`).join('')}
           </div></section>
+
+          <section data-sec="projekt" class="s-detail"></section>
 
           <section data-sec="umiejetnosci"><h2>Umiejętności</h2><div class="s-skills">
             ${P.skills.map((g) => `<div class="s-box"><h3>${esc(g.group)}</h3><div class="s-tags">${g.items.map((t) => `<span>${esc(t)}</span>`).join('')}</div></div>`).join('')}
           </div></section>
 
-          <section data-sec="doswiadczenie"><h2>Doświadczenie i edukacja</h2><ol class="s-time">
+          ${hasExp ? `<section data-sec="doswiadczenie"><h2>Doświadczenie i edukacja</h2><ol class="s-time">
             ${P.experience.map((x) => `<li><span class="s-when">${esc(x.when)}</span><div><h3>${esc(x.what)}</h3><p class="s-where">${esc(x.where)}</p><p>${esc(x.desc)}</p></div></li>`).join('')}
-          </ol></section>
+          </ol></section>` : ''}
 
           <section data-sec="kontakt"><h2>Kontakt</h2><div class="s-cols">
-            <div><p>Masz pomysł, pytanie albo ofertę? Napisz – odpowiadam zwykle w ciągu jednego, dwóch dni.</p>
+            <div><p>${esc(P.contact.text || 'Masz pomysł, pytanie albo ofertę? Napisz do mnie.')}</p>
               <p class="s-mail"><b>${esc(P.contact.email)}</b> <button class="s-btn small ghost" data-copy>Kopiuj</button></p>
               <p class="s-social">${P.contact.links.map((l) => link(l.url, l.label)).join('')}</p></div>
             <form class="s-form"><label>Imię<input name="n" required></label><label>Wiadomość<textarea name="m" rows="4" required></textarea></label>
@@ -369,13 +402,21 @@ export function createOS({ onPower = () => {}, onReady = () => {} } = {}) {
 
       const page = $('.br-page', el), urlB = $('.br-url b', el);
       let hist = [], pos = -1;
-      function show(sec, push = true, proj = null) {
-        if (!SECTIONS.some(([k]) => k === sec)) sec = 'start';
+      const detail = $('.s-detail', el);
+      // key: 'start' | 'projekty' | ... | 'projekt:3'
+      function show(key, push = true, proj = null) {
+        let [sec, arg] = String(key).split(':');
+        if (sec === 'projekt' && !P.projects[+arg]) sec = 'projekty';
+        else if (sec !== 'projekt' && !SECTIONS.some(([k]) => k === sec)) sec = 'start';
+        key = sec === 'projekt' ? `projekt:${+arg}` : sec;
+        if (sec === 'projekt') detail.innerHTML = detailHTML(P.projects[+arg], +arg);
+        else detail.textContent = '';                     // zatrzymuje filmy po wyjściu z projektu
         el.querySelectorAll('[data-sec]').forEach((s) => s.classList.toggle('on', s.dataset.sec === sec));
-        el.querySelectorAll('nav [data-go]').forEach((b) => b.classList.toggle('on', b.dataset.go === sec));
-        urlB.textContent = sec === 'start' ? '' : sec;
+        const navSec = sec === 'projekt' ? 'projekty' : sec;
+        el.querySelectorAll('nav [data-go]').forEach((b) => b.classList.toggle('on', b.dataset.go === navSec));
+        urlB.textContent = sec === 'start' ? '' : sec === 'projekt' ? `projekty/${slugOf(P.projects[+arg])}` : sec;
         page.scrollTop = 0;
-        if (push) { hist = hist.slice(0, pos + 1); hist.push(sec); pos = hist.length - 1; }
+        if (push) { hist = hist.slice(0, pos + 1); hist.push(key); pos = hist.length - 1; }
         if (proj != null) {
           const card = el.querySelector(`[data-proj="${proj}"]`);
           if (card) { card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); setTimeout(() => card.scrollIntoView({ block: 'nearest' }), 50); }
@@ -383,6 +424,7 @@ export function createOS({ onPower = () => {}, onReady = () => {} } = {}) {
       }
       el.addEventListener('click', (e) => {
         const go = e.target.closest('[data-go]'); if (go) show(go.dataset.go);
+        const po = e.target.closest('[data-proj-open]'); if (po) show(`projekt:${po.dataset.projOpen}`);
         const b = e.target.closest('[data-b]')?.dataset.b;
         if (b === 'back' && pos > 0) show(hist[--pos], false);
         if (b === 'fwd' && pos < hist.length - 1) show(hist[++pos], false);
@@ -396,7 +438,7 @@ export function createOS({ onPower = () => {}, onReady = () => {} } = {}) {
         location.href = `mailto:${P.contact.email}?subject=${encodeURIComponent('Wiadomość ze strony od ' + f.n.value)}&body=${encodeURIComponent(f.m.value)}`;
       });
       show('start');
-      return { el, nav: (arg) => arg && show(arg.section, true, arg.project) };
+      return { el, nav: (arg) => arg && (arg.section === 'projekt' ? show(`projekt:${arg.project}`) : show(arg.section, true, arg.project)) };
     },
 
     // -------------------------------------------------- notatnik
@@ -429,7 +471,7 @@ export function createOS({ onPower = () => {}, onReady = () => {} } = {}) {
         </div>
         <div class="ex-status">Elementy: ${items.length}${items.length ? ' · kliknij dwukrotnie, aby otworzyć' : ''}</div>`;
       const sel = (b) => { el.querySelectorAll('.ex-item.sel').forEach((x) => x.classList.remove('sel')); b?.classList.add('sel'); };
-      const open = (b) => openApp('portfolio', { section: 'projekty', project: +b.dataset.i });
+      const open = (b) => openApp('portfolio', { section: 'projekt', project: +b.dataset.i });
       el.addEventListener('click', (e) => sel(e.target.closest('.ex-item')));
       el.addEventListener('dblclick', (e) => { const b = e.target.closest('.ex-item'); if (b) open(b); });
       el.addEventListener('pointerup', (e) => { const b = e.target.closest('.ex-item'); if (b && isTouch(e)) open(b); });
@@ -467,7 +509,7 @@ export function createOS({ onPower = () => {}, onReady = () => {} } = {}) {
         help: () => 'Dostępne polecenia:\n  whoami, about, projects, skills, contact, open <aplikacja>, date, echo <tekst>, clear, exit\nAplikacje: ' + Object.keys(C.apps).join(', '),
         whoami: () => `${P.name} – ${P.role}`,
         about: () => P.about.join('\n'),
-        projects: () => P.projects.map((p, i) => `[${i + 1}] ${p.name} (${p.year}) – ${p.desc}`).join('\n'),
+        projects: () => P.projects.map((p, i) => `[${i + 1}] ${p.name}${p.year ? ` (${p.year})` : ''} – ${p.desc}`).join('\n'),
         skills: () => P.skills.map((g) => `${g.group}: ${g.items.join(', ')}`).join('\n'),
         contact: () => [`e-mail: ${P.contact.email}`, ...P.contact.links.map((l) => `${l.label}: ${l.url}`)].join('\n'),
         date: () => new Date().toLocaleString('pl-PL'),
